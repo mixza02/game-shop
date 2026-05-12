@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Shop Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body { background: #111827; color: #f8e71c; }
+      .card { background: rgba(31, 41, 55, 0.95); }
+      .btn-primary { background: #f8e71c; color: #111827; }
+      .btn-danger { background: #ff3b3f; color: white; }
+      .input-style { background: #1f2937; color: #f8e71c; border: 1px solid #374151; }
+      .input-style:focus { outline: none; border-color: #f8e71c; box-shadow: 0 0 0 4px rgba(248, 231, 28, 0.2); }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 py-6">
+      <header class="mb-8 text-center">
+        <p class="text-sm uppercase tracking-[0.35em] text-yellow-300">Game Shop Dashboard</p>
+        <h1 class="mt-3 text-4xl font-black text-white">Game_Shop Management</h1>
+        <p class="mt-2 text-gray-300">ระบบจัดการสินค้าและหมวดหมู่ พร้อม CRUD และ UI ธีมดำ-เหลือง</p>
+      </header>
+
+      {% if view == 'home' %}
+      <section class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="card rounded-3xl p-6 border border-yellow-400/20">
+          <h2 class="text-xl font-semibold mb-4">สินค้าทั้งหมด</h2>
+          <p class="text-sm text-gray-300 mb-6">จัดการชื่อเกม, หมวดหมู่, ราคา, ปีที่วางจำหน่าย และสต็อก</p>
+          <a href="{{ url_for('create_game') }}" class="inline-flex items-center justify-center px-4 py-3 rounded-full btn-primary font-semibold hover:brightness-95">เพิ่มสินค้าใหม่</a>
+        </div>
+        <div class="card rounded-3xl p-6 border border-yellow-400/20">
+          <h2 class="text-xl font-semibold mb-4">หมวดหมู่สินค้า</h2>
+          <p class="text-sm text-gray-300 mb-6">สร้างและแก้ไขหมวดหมู่เกม เพื่อเชื่อมโยงกับสินค้าทั้งหมด</p>
+          <a href="{{ url_for('create_category') }}" class="inline-flex items-center justify-center px-4 py-3 rounded-full btn-primary font-semibold hover:brightness-95">เพิ่มหมวดหมู่ใหม่</a>
+        </div>
+      </section>
+
+      <section class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="card rounded-3xl p-6 border border-yellow-400/20">
+          <h2 class="text-xl font-semibold mb-4">ลูกค้า</h2>
+          <p class="text-sm text-gray-300 mb-6">ดูรายชื่อลูกค้า และรายละเอียดคำสั่งซื้อของแต่ละคน</p>
+          <a href="{{ url_for('customers') }}" class="inline-flex items-center justify-center px-4 py-3 rounded-full btn-primary font-semibold hover:brightness-95">ดูลูกค้าทั้งหมด</a>
+        </div>
+        <div class="card rounded-3xl p-6 border border-yellow-400/20">
+          <h2 class="text-xl font-semibold mb-4">ผู้พัฒนา</h2>
+          <p class="text-sm text-gray-300 mb-6">ดูผู้พัฒนาเกม และรายการเกมที่เชื่อมโยง</p>
+          <a href="{{ url_for('developers') }}" class="inline-flex items-center justify-center px-4 py-3 rounded-full btn-primary font-semibold hover:brightness-95">ดูผู้พัฒนาทั้งหมด</a>
+        </div>
+        <div class="card rounded-3xl p-6 border border-yellow-400/20">
+          <h2 class="text-xl font-semibold mb-4">คำสั่งซื้อ</h2>
+          <p class="text-sm text-gray-300 mb-6">ดูรายการคำสั่งซื้อทั้งหมด พร้อมข้อมูลลูกค้าและเกม</p>
+          <a href="{{ url_for('orders') }}" class="inline-flex items-center justify-center px-4 py-3 rounded-full btn-primary font-semibold hover:brightness-95">ดูคำสั่งซื้อ</a>
+        </div>
+      </section>
+
+      <section class="mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <h2 class="text-2xl font-semibold text-white">รายการสินค้า</h2>
+          <span class="text-sm text-gray-300">รองรับมือถือและการแสดงผลแบบ Thumbnail Card</span>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {% for game in games %}
+          <article class="card rounded-3xl p-5 border border-yellow-400/20 shadow-lg shadow-black/20">
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <span class="inline-flex px-3 py-1 rounded-full bg-yellow-400/10 text-yellow-300 text-xs font-semibold">{{ game.category_name }}</span>
+              <span class="text-sm text-gray-300">ID {{ game.game_id }}</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-3">{{ game.title }}</h3>
+            <p class="text-sm text-gray-300 mb-5">ราคา: ฿{{ '%.2f'|format(game.price) }} · ปี {{ game.release_year or '-' }} · สต็อก {{ game.stock }}</p>
+            <div class="flex flex-col gap-3 sm:flex-row">
+              <a href="{{ url_for('edit_game', game_id=game.game_id) }}" class="inline-flex justify-center px-4 py-2 rounded-full btn-primary font-semibold">แก้ไข</a>
+              <form action="{{ url_for('delete_game', game_id=game.game_id) }}" method="post" class="inline-block">
+                <button type="submit" class="inline-flex justify-center px-4 py-2 rounded-full btn-danger font-semibold">ลบ</button>
+              </form>
+            </div>
+          </article>
+          {% else %}
+          <p class="text-gray-300">ยังไม่มีสินค้าในระบบ</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section>
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <h2 class="text-2xl font-semibold text-white">หมวดหมู่</h2>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {% for category in categories %}
+          <div class="card rounded-3xl p-5 border border-yellow-400/20 shadow-lg shadow-black/20">
+            <h3 class="text-xl font-bold text-white mb-2">{{ category.name }}</h3>
+            <p class="text-sm text-gray-300 mb-4">{{ category.description or 'ไม่มีคำอธิบาย' }}</p>
+            <div class="flex flex-wrap gap-3">
+              <a href="{{ url_for('edit_category', category_id=category.category_id) }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full btn-primary font-semibold">แก้ไข</a>
+              <form action="{{ url_for('delete_category', category_id=category.category_id) }}" method="post" class="inline-block">
+                <button type="submit" class="inline-flex items-center justify-center px-4 py-2 rounded-full btn-danger font-semibold">ลบ</button>
+              </form>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-gray-300">ยังไม่มีหมวดหมู่ในระบบ</p>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if view == 'category_form' %}
+      <section class="max-w-3xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <h2 class="text-2xl font-semibold mb-4">{{ category and 'แก้ไขหมวดหมู่' or 'เพิ่มหมวดหมู่ใหม่' }}</h2>
+        <form method="post" class="space-y-4">
+          <label class="block">
+            <span class="text-sm text-gray-300">ชื่อหมวดหมู่</span>
+            <input type="text" name="name" value="{{ category.name if category else '' }}" class="mt-2 block w-full rounded-2xl px-4 py-3 input-style" required />
+          </label>
+          <label class="block">
+            <span class="text-sm text-gray-300">คำอธิบาย</span>
+            <textarea name="description" rows="4" class="mt-2 block w-full rounded-2xl px-4 py-3 input-style">{{ category.description if category else '' }}</textarea>
+          </label>
+          <div class="flex flex-wrap gap-4 mt-4">
+            <button type="submit" class="inline-flex items-center justify-center px-6 py-3 rounded-full btn-primary font-semibold">บันทึก</button>
+            <a href="{{ url_for('home') }}" class="inline-flex items-center justify-center px-6 py-3 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับหน้าหลัก</a>
+          </div>
+        </form>
+      </section>
+      {% endif %}
+
+      {% if view == 'game_form' %}
+      <section class="max-w-3xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <h2 class="text-2xl font-semibold mb-4">{{ game and 'แก้ไขสินค้า' or 'เพิ่มสินค้าใหม่' }}</h2>
+        <form method="post" class="space-y-4">
+          <label class="block">
+            <span class="text-sm text-gray-300">ชื่อสินค้า</span>
+            <input type="text" name="title" value="{{ game.title if game else '' }}" class="mt-2 block w-full rounded-2xl px-4 py-3 input-style" required />
+          </label>
+          <label class="block">
+            <span class="text-sm text-gray-300">หมวดหมู่</span>
+            <select name="category_id" class="mt-2 block w-full rounded-2xl px-4 py-3 input-style" required>
+              <option value="" disabled {{ 'selected' if not game else '' }}>เลือกหมวดหมู่</option>
+              {% for category in categories %}
+              <option value="{{ category.category_id }}" {% if game and game.category_id == category.category_id %}selected{% endif %}>{{ category.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="block">
+              <span class="text-sm text-gray-300">ราคา (฿)</span>
+              <input type="number" step="0.01" name="price" value="{{ game.price if game else '' }}" class="mt-2 block w-full rounded-2xl px-4 py-3 input-style" required />
+            </label>
+            <label class="block">
+              <span class="text-sm text-gray-300">ปีที่วางจำหน่าย</span>
+              <input type="number" name="release_year" value="{{ game.release_year if game else '' }}" class="mt-2 block w-full rounded-2xl px-4 py-3 input-style" />
+            </label>
+          </div>
+          <label class="block">
+            <span class="text-sm text-gray-300">จำนวนสต็อก</span>
+            <input type="number" name="stock" value="{{ game.stock if game else '0' }}" class="mt-2 block w-full rounded-2xl px-4 py-3 input-style" required />
+          </label>
+          <div class="flex flex-wrap gap-4 mt-4">
+            <button type="submit" class="inline-flex items-center justify-center px-6 py-3 rounded-full btn-primary font-semibold">บันทึก</button>
+            <a href="{{ url_for('home') }}" class="inline-flex items-center justify-center px-6 py-3 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับหน้าหลัก</a>
+          </div>
+        </form>
+      </section>
+      {% endif %}
+
+      {% if view == 'customers' %}
+      <section class="max-w-6xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-semibold text-white">รายชื่อลูกค้า</h2>
+            <p class="text-sm text-gray-300">แสดงข้อมูลลูกค้าทั้งหมด พร้อมปุ่มดูรายละเอียด</p>
+          </div>
+          <a href="{{ url_for('home') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับหน้าหลัก</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm text-gray-300">
+            <thead class="border-b border-yellow-400/20">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">ชื่อ</th>
+                <th class="px-4 py-3">อีเมล</th>
+                <th class="px-4 py-3">เบอร์โทร</th>
+                <th class="px-4 py-3">การกระทำ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for customer in customers %}
+              <tr class="border-b border-white/10">
+                <td class="px-4 py-3">{{ customer.customer_id }}</td>
+                <td class="px-4 py-3">{{ customer.first_name }} {{ customer.last_name }}</td>
+                <td class="px-4 py-3">{{ customer.email }}</td>
+                <td class="px-4 py-3">{{ customer.phone or '-' }}</td>
+                <td class="px-4 py-3">
+                  <a href="{{ url_for('customer_detail', customer_id=customer.customer_id) }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full btn-primary text-sm">ดูรายละเอียด</a>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="px-4 py-4 text-center text-gray-400">ยังไม่มีลูกค้าในระบบ</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if view == 'customer_detail' %}
+      <section class="max-w-4xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-semibold text-white">ข้อมูลลูกค้า</h2>
+            <p class="text-sm text-gray-300">{{ customer.first_name }} {{ customer.last_name }}</p>
+          </div>
+          <a href="{{ url_for('customers') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับรายชื่อลูกค้า</a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 mb-6">
+          <div class="card rounded-3xl p-5 bg-slate-900/80">
+            <p class="text-xs uppercase tracking-[0.35em] text-yellow-300">อีเมล</p>
+            <p class="mt-2 text-lg text-white">{{ customer.email }}</p>
+          </div>
+          <div class="card rounded-3xl p-5 bg-slate-900/80">
+            <p class="text-xs uppercase tracking-[0.35em] text-yellow-300">เบอร์โทร</p>
+            <p class="mt-2 text-lg text-white">{{ customer.phone or '-' }}</p>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-xl font-semibold text-white mb-4">คำสั่งซื้อ</h3>
+          {% if orders %}
+          <div class="space-y-4">
+            {% for order in orders %}
+            <div class="card rounded-3xl p-4 bg-slate-900/80 border border-yellow-400/10">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm text-gray-300">คำสั่งซื้อ ID {{ order.order_id }}</p>
+                  <p class="text-white font-semibold">{{ order.game_title }}</p>
+                </div>
+                <span class="text-sm text-gray-300">{{ order.order_date }}</span>
+              </div>
+              <p class="mt-3 text-gray-300">จำนวน {{ order.quantity }} • ยอดรวม ฿{{ '%.2f'|format(order.total_price) }}</p>
+              <a href="{{ url_for('order_detail', order_id=order.order_id) }}" class="inline-flex items-center justify-center mt-3 px-4 py-2 rounded-full btn-primary text-sm">ดูคำสั่งซื้อ</a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-gray-300">ยังไม่มีคำสั่งซื้อสำหรับลูกค้าคนนี้</p>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if view == 'developers' %}
+      <section class="max-w-6xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-semibold text-white">ผู้พัฒนาเกม</h2>
+            <p class="text-sm text-gray-300">ดูรายชื่อผู้พัฒนาและการเข้าถึงรายละเอียด</p>
+          </div>
+          <a href="{{ url_for('home') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับหน้าหลัก</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm text-gray-300">
+            <thead class="border-b border-yellow-400/20">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">ชื่อ</th>
+                <th class="px-4 py-3">ประเทศ</th>
+                <th class="px-4 py-3">ก่อตั้ง</th>
+                <th class="px-4 py-3">การกระทำ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for developer in developers %}
+              <tr class="border-b border-white/10">
+                <td class="px-4 py-3">{{ developer.developer_id }}</td>
+                <td class="px-4 py-3">{{ developer.name }}</td>
+                <td class="px-4 py-3">{{ developer.country or '-' }}</td>
+                <td class="px-4 py-3">{{ developer.founded_year or '-' }}</td>
+                <td class="px-4 py-3">
+                  <a href="{{ url_for('developer_detail', developer_id=developer.developer_id) }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full btn-primary text-sm">ดูรายละเอียด</a>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="px-4 py-4 text-center text-gray-400">ยังไม่มีผู้พัฒนาในระบบ</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if view == 'developer_detail' %}
+      <section class="max-w-4xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-semibold text-white">ข้อมูลผู้พัฒนา</h2>
+            <p class="text-sm text-gray-300">{{ developer.name }}</p>
+          </div>
+          <a href="{{ url_for('developers') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับรายชื่อผู้พัฒนา</a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 mb-6">
+          <div class="card rounded-3xl p-5 bg-slate-900/80">
+            <p class="text-xs uppercase tracking-[0.35em] text-yellow-300">ประเทศ</p>
+            <p class="mt-2 text-lg text-white">{{ developer.country or '-' }}</p>
+          </div>
+          <div class="card rounded-3xl p-5 bg-slate-900/80">
+            <p class="text-xs uppercase tracking-[0.35em] text-yellow-300">ปีที่ก่อตั้ง</p>
+            <p class="mt-2 text-lg text-white">{{ developer.founded_year or '-' }}</p>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-xl font-semibold text-white mb-4">เกมที่พัฒนา</h3>
+          {% if games %}
+          <div class="space-y-4">
+            {% for game in games %}
+            <div class="card rounded-3xl p-4 bg-slate-900/80 border border-yellow-400/10">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-white font-semibold">{{ game.title }}</p>
+                  <p class="text-gray-300 text-sm">สต็อก {{ game.stock }} · ราคา ฿{{ '%.2f'|format(game.price) }}</p>
+                </div>
+                <a href="{{ url_for('edit_game', game_id=game.game_id) }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full btn-primary text-sm">แก้ไขเกม</a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-gray-300">ยังไม่มีเกมของผู้พัฒนาคนนี้</p>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if view == 'orders' %}
+      <section class="max-w-6xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-semibold text-white">คำสั่งซื้อ</h2>
+            <p class="text-sm text-gray-300">ดูคำสั่งซื้อทั้งหมด พร้อมปุ่มดูรายละเอียด</p>
+          </div>
+          <a href="{{ url_for('home') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับหน้าหลัก</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm text-gray-300">
+            <thead class="border-b border-yellow-400/20">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">ลูกค้า</th>
+                <th class="px-4 py-3">เกม</th>
+                <th class="px-4 py-3">วันที่</th>
+                <th class="px-4 py-3">ยอดรวม</th>
+                <th class="px-4 py-3">การกระทำ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+              <tr class="border-b border-white/10">
+                <td class="px-4 py-3">{{ order.order_id }}</td>
+                <td class="px-4 py-3">{{ order.first_name }} {{ order.last_name }}</td>
+                <td class="px-4 py-3">{{ order.game_title }}</td>
+                <td class="px-4 py-3">{{ order.order_date }}</td>
+                <td class="px-4 py-3">฿{{ '%.2f'|format(order.total_price) }}</td>
+                <td class="px-4 py-3">
+                  <a href="{{ url_for('order_detail', order_id=order.order_id) }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full btn-primary text-sm">ดูรายละเอียด</a>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="px-4 py-4 text-center text-gray-400">ยังไม่มีคำสั่งซื้อในระบบ</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if view == 'order_detail' %}
+      <section class="max-w-4xl mx-auto card rounded-3xl p-6 border border-yellow-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-semibold text-white">รายละเอียดคำสั่งซื้อ</h2>
+            <p class="text-sm text-gray-300">คำสั่งซื้อ ID {{ order.order_id }}</p>
+          </div>
+          <a href="{{ url_for('orders') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-full border border-yellow-500 text-yellow-200 hover:bg-white/5">กลับรายการคำสั่งซื้อ</a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 mb-6">
+          <div class="card rounded-3xl p-5 bg-slate-900/80">
+            <p class="text-xs uppercase tracking-[0.35em] text-yellow-300">ลูกค้า</p>
+            <p class="mt-2 text-lg text-white">{{ order.first_name }} {{ order.last_name }}</p>
+            <p class="text-gray-300">{{ order.email }}</p>
+            <p class="text-gray-300">{{ order.phone or '-' }}</p>
+          </div>
+          <div class="card rounded-3xl p-5 bg-slate-900/80">
+            <p class="text-xs uppercase tracking-[0.35em] text-yellow-300">เกม</p>
+            <p class="mt-2 text-lg text-white">{{ order.game_title }}</p>
+            <p class="text-gray-300">วันที่สั่งซื้อ {{ order.order_date }}</p>
+            <p class="text-gray-300">จำนวน {{ order.quantity }}</p>
+          </div>
+        </div>
+        <div class="card rounded-3xl p-5 bg-slate-900/80">
+          <p class="text-xs uppercase tracking-[0.35em] text-yellow-300">ยอดรวม</p>
+          <p class="mt-2 text-3xl font-bold text-white">฿{{ '%.2f'|format(order.total_price) }}</p>
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </body>
+</html>
